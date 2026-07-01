@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Áreas — Demo Mobile</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:#e2e8f0;min-height:100vh;
+  display:flex;justify-content:center;align-items:flex-start;
+  padding:32px 16px 64px;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+.phone-outer{width:390px;border-radius:32px;overflow:hidden;box-shadow:0 24px 64px #0004,0 4px 16px #0002;position:relative;}
+.phone{background:#fff;min-height:720px;display:flex;flex-direction:column;position:relative;}
+.phone-bar{height:48px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:.08em;border-bottom:1px solid #f3f4f6;flex-shrink:0;}
+.phone-scroll{flex:1;overflow-y:auto;padding:20px 16px 40px;}
+#modal-layer{position:absolute;inset:0;z-index:200;display:none;}
+#modal-layer.active{display:block;}
+.overlay-bg{position:absolute;inset:0;background:rgba(0,0,0,.45);}
+
+/* STEP BAR */
+.stepbar{display:flex;align-items:center;gap:3px;margin-bottom:20px;}
+.stp{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#9ca3af;padding:5px 8px;border-radius:8px;}
+.stp.active{color:#050314;background:#f1f5f9;}
+.stp.done{color:#16a34a;}
+.stp-dot{width:20px;height:20px;border-radius:50%;background:#e5e7eb;color:#9ca3af;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.stp.active .stp-dot{background:#050314;color:#fff;}
+.stp.done .stp-dot{background:#16a34a;color:#fff;}
+.stp-line{flex:1;height:1px;background:#e5e7eb;min-width:4px;}
+
+/* BANNER */
+.info-banner{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;margin-bottom:16px;font-size:11.5px;color:#1d4ed8;font-weight:500;line-height:1.5;}
+
+/* VISTA A */
+.btn-add-area{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;background:#050314;color:#fff;border:none;border-radius:14px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px;transition:.15s;}
+.btn-add-area:hover{background:#1f2937;}
+.empty-state{text-align:center;padding:40px 16px;background:#f9fafb;border:1.5px dashed #e5e7eb;border-radius:14px;margin-bottom:12px;}
+.empty-icon{font-size:36px;margin-bottom:8px;}
+.empty-title{font-size:13px;font-weight:700;color:#374151;margin-bottom:4px;}
+.empty-sub{font-size:11px;color:#9ca3af;line-height:1.5;}
+
+/* TARJETA ÁREA (Vista A) */
+.area-card{background:#fff;border:1px solid #e5e7eb;border-left-width:3px;border-radius:12px;margin-bottom:8px;overflow:hidden;}
+.area-card-row{display:flex;align-items:center;gap:10px;padding:12px 14px;}
+.area-dot-sm{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.area-name{flex:1;font-size:13px;font-weight:700;color:#111827;}
+.area-actions{display:flex;gap:6px;flex-shrink:0;}
+.btn-edit-area{display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:none;font-size:11px;font-weight:700;cursor:pointer;transition:.1s;}
+.btn-quitar-area{padding:6px 10px;border-radius:8px;font-size:11px;font-weight:600;color:#ef4444;background:transparent;border:1px solid #fecaca;cursor:pointer;transition:.1s;}
+.btn-quitar-area:hover{background:#fef2f2;}
+
+/* NAV */
+.form-nav{display:flex;align-items:flex-start;justify-content:space-between;margin-top:20px;padding-top:14px;border-top:1px solid #f3f4f6;}
+.btn-prev{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;font-size:13px;font-weight:600;background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;color:#374151;transition:.1s;}
+.btn-prev:hover{background:#f9fafb;}
+.nav-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.btn-next{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;font-size:13px;font-weight:700;background:#050314;color:#fff;border:none;border-radius:10px;cursor:pointer;transition:.1s;}
+.btn-next:hover{background:#1f2937;}
+.nav-warn{display:flex;align-items:center;gap:4px;font-size:11px;color:#b45309;}
+
+/* VISTA B — PANEL */
+.panel-header{display:flex;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:10px;border-bottom-width:2px;border-bottom-style:solid;}
+.btn-volver{display:flex;align-items:center;gap:5px;padding:8px 12px;background:#f3f4f6;border:none;border-radius:10px;font-size:12px;font-weight:700;color:#374151;cursor:pointer;flex-shrink:0;transition:.1s;}
+.btn-volver:hover{background:#e5e7eb;}
+.panel-title-wrap{display:flex;align-items:center;gap:8px;flex:1;justify-content:center;}
+.panel-spacer{width:80px;flex-shrink:0;}
+.panel-area-label{font-size:13px;font-weight:800;color:#111827;}
+.panel-hint{font-size:11px;color:#9ca3af;text-align:center;line-height:1.6;padding:0 8px;margin-bottom:14px;}
+
+/* ACORDEÓN ACTIVIDADES */
+.act-card{border:2px solid #e5e7eb;border-radius:14px;overflow:hidden;margin-bottom:8px;background:#fff;transition:border-color .15s;}
+.act-card.pending{border-color:#fcd34d;}
+.act-card-header{width:100%;display:flex;align-items:center;gap:10px;padding:13px 16px;background:transparent;border:none;text-align:left;cursor:pointer;}
+.act-title-col{flex:1;min-width:0;}
+.act-name{font-size:13px;font-weight:700;color:#111827;}
+.act-summary-ok{font-size:11px;color:#6b7280;margin-top:2px;}
+.act-summary-pending{font-size:11px;color:#b45309;font-weight:500;margin-top:2px;}
+.act-chev{width:16px;height:16px;color:#9ca3af;flex-shrink:0;transition:transform .2s;}
+.act-chev.open{transform:rotate(180deg);}
+.act-body{border-top:1px solid #f3f4f6;padding:12px 16px 16px;}
+.act-body-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.act-inst{font-size:11.5px;color:#6b7280;line-height:1.5;flex:1;}
+.btn-quitar-act{flex-shrink:0;font-size:11px;font-weight:600;color:#ef4444;background:transparent;border:1px solid #fecaca;border-radius:7px;padding:5px 10px;cursor:pointer;white-space:nowrap;transition:.1s;}
+.btn-quitar-act:hover{background:#fef2f2;}
+.tag-group{display:flex;flex-wrap:wrap;gap:6px;}
+.tag-opt{padding:6px 13px;border-radius:9999px;font-size:12px;font-weight:600;border:1.5px solid #e5e7eb;color:#6b7280;background:#f9fafb;cursor:pointer;transition:.15s;user-select:none;}
+.tag-opt:hover{border-color:#d1d5db;background:#f3f4f6;}
+.tag-opt.radio-sel{background:#eff6ff;color:#2563eb;border-color:#93c5fd;}
+.tag-opt.check-sel{background:#f0fdf4;color:#16a34a;border-color:#86efac;}
+.act-textarea{width:100%;min-height:64px;padding:10px 12px;background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;font-size:13px;color:#111827;resize:vertical;outline:none;font-family:inherit;line-height:1.5;transition:.15s;}
+.act-textarea:focus{border-color:#9ca3af;}
+.act-note{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:11.5px;color:#1d4ed8;font-weight:500;line-height:1.5;}
+.btn-add-act{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;background:#050314;color:#fff;border:none;border-radius:14px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px;transition:.15s;}
+.btn-add-act:hover{background:#1f2937;}
+.panel-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #f3f4f6;}
+.btn-cancel{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;font-size:13px;font-weight:600;background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;color:#374151;transition:.1s;}
+.btn-cancel:hover{background:#f9fafb;}
+.btn-confirm{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;font-size:13px;font-weight:700;border:none;border-radius:10px;transition:.15s;}
+.btn-confirm.on{background:#050314;color:#fff;cursor:pointer;}
+.btn-confirm.on:hover{background:#1f2937;}
+.btn-confirm.off{background:#e5e7eb;color:#9ca3af;cursor:not-allowed;pointer-events:none;}
+
+/* SHEET PICKER (lista de botones, igual que antes) */
+.sheet{position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;padding:0 0 24px;box-shadow:0 -4px 32px #0002;}
+.sheet-handle{width:36px;height:4px;background:#e5e7eb;border-radius:9999px;margin:10px auto 14px;}
+.sheet-title{font-size:13px;font-weight:700;color:#6b7280;padding:4px 18px 12px;border-bottom:1px solid #f3f4f6;}
+.sheet-item{width:100%;display:flex;align-items:center;gap:12px;padding:14px 18px;background:transparent;border:none;border-bottom:1px solid #f3f4f6;text-align:left;cursor:pointer;transition:.1s;}
+.sheet-item:last-child{border-bottom:none;}
+.sheet-item:hover{background:#f9fafb;}
+.sheet-area-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.sheet-area-name{flex:1;font-size:13px;font-weight:600;color:#1f2937;}
+.sheet-empty{padding:20px 18px;font-size:13px;color:#9ca3af;text-align:center;}
+
+/* ALERT */
+.alert-box{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100% - 48px);max-width:310px;background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 60px #0004;}
+.alert-icon-wrap{width:44px;height:44px;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px;}
+.alert-title{font-size:15px;font-weight:800;color:#111827;margin-bottom:6px;}
+.alert-msg{font-size:12.5px;color:#6b7280;line-height:1.6;margin-bottom:20px;}
+.alert-btn{width:100%;padding:11px;background:#050314;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;}
+.alert-btn:hover{background:#1f2937;}
+
+/* MODAL ACTIVIDADES */
+.acts-box{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100% - 48px);max-width:320px;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 60px #0004;}
+.acts-box-title{font-size:14px;font-weight:800;color:#111827;margin-bottom:14px;}
+.acts-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;margin-bottom:14px;}
+.acts-item{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;transition:.15s;user-select:none;}
+.acts-item:hover{background:#f1f5f9;border-color:#d1d5db;}
+.acts-item.checked{background:#eff6ff;border-color:#93c5fd;}
+.acts-checkbox{width:20px;height:20px;border-radius:6px;border:2px solid #d1d5db;background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.acts-checkbox.on{background:#050314;border-color:#050314;}
+.acts-item-name{flex:1;font-size:13px;font-weight:600;color:#111827;}
+.badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:9999px;flex-shrink:0;}
+.badge-r{background:#dbeafe;color:#1d4ed8;}
+.badge-c{background:#dcfce7;color:#15803d;}
+.badge-t{background:#ede9fe;color:#7c3aed;}
+.acts-footer{display:flex;flex-direction:column;gap:8px;}
+.btn-acts-confirm{width:100%;padding:12px;background:#050314;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;}
+.btn-acts-confirm:hover{background:#1f2937;}
+.btn-acts-confirm:disabled{background:#e5e7eb;color:#9ca3af;cursor:not-allowed;}
+.acts-close{width:100%;padding:10px;background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;}
+.acts-close:hover{background:#f9fafb;}
+</style>
+</head>
+<body>
+<div class="phone-outer">
+  <div class="phone">
+    <div class="phone-bar">📱 SECCIÓN ÁREAS · Mobile / Tablet</div>
+    <div class="phone-scroll" id="app"></div>
+    <div id="modal-layer"></div>
+  </div>
+</div>
+<script>
+// ═══════════════════════════════════════════
+//  CATÁLOGO
+// ═══════════════════════════════════════════
+const CATALOGO = [
+  { nombre:'Corte',     color:'#3b82f6', cats:[
+    {nombre:'Tipo de tela',    tipo:'radio',    opciones:['Microfibra','Poliéster','Algodón','Dri-fit'], nota:''},
+    {nombre:'Método de corte', tipo:'checkbox', opciones:['Láser','Manual','Industrial'],               nota:''},
+    {nombre:'Observaciones',   tipo:'texto',    opciones:[],                                            nota:''},
+  ]},
+  { nombre:'Sublimado', color:'#f97316', cats:[
+    {nombre:'Tipo de impresión', tipo:'radio',  opciones:['Digital','Transfer','Serigrafía'],           nota:''},
+    {nombre:'Número de colores', tipo:'radio',  opciones:['1 color','2 colores','Full color'],          nota:''},
+    {nombre:'Notas de diseño',   tipo:'texto',  opciones:[],                                           nota:'Indica colores Pantone si aplica.'},
+  ]},
+  { nombre:'Costura',   color:'#10b981', cats:[
+    {nombre:'Tipo de costura', tipo:'radio',    opciones:['Overlock','Plana','Recta','Flatlock'],       nota:''},
+    {nombre:'Tipo de hilo',    tipo:'checkbox', opciones:['Normal','Elástico','Reflectivo'],            nota:''},
+  ]},
+  { nombre:'Bordado',   color:'#8b5cf6', cats:[
+    {nombre:'Tipo de bordado', tipo:'radio',    opciones:['Computarizado','Manual'],                    nota:'Indica si requiere digitalización previa.'},
+    {nombre:'Material hilo',   tipo:'checkbox', opciones:['Standard','Brillante','Metálico'],           nota:''},
+  ]},
+  { nombre:'Empaque',   color:'#6b7280', cats:[
+    {nombre:'Tipo de empaque', tipo:'radio',    opciones:['Individual','Por lote','Con etiqueta'],      nota:''},
+    {nombre:'Instrucciones',   tipo:'texto',    opciones:[],                                            nota:''},
+  ]},
+];
+
+// ═══════════════════════════════════════════
+//  ESTADO
+// ═══════════════════════════════════════════
+const S = {
+  areas: CATALOGO.map(c => ({ nombre:c.nombre, color:c.color, activa:false, actividades:[] })),
+  view: 'list',
+  selectedIdx: null,
+  isCreating: false,
+  editSnapshot: null,
+  expanded: {},
+  modal: null,        // null | 'picker' | 'alert' | 'acts'
+  alertData: null,
+  actsChecked: {},    // nombre -> bool  (selección múltiple en modal actividades)
+};
+
+// ═══════════════════════════════════════════
+//  SVG
+// ═══════════════════════════════════════════
+const svg = {
+  chevDown: cls=>`<svg class="act-chev ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>`,
+  chevLeft: ()=>`<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>`,
+  chevRight: (s=16)=>`<svg style="width:${s}px;height:${s}px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>`,
+  plus: (s=16)=>`<svg style="width:${s}px;height:${s}px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  warn: ()=>`<svg style="width:12px;height:12px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  info: ()=>`<svg style="width:14px;height:14px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+};
+
+// ═══════════════════════════════════════════
+//  UTILIDADES
+// ═══════════════════════════════════════════
+const isConfigured = act => (act.selectedOptions||[]).length > 0;
+const allDone      = acts => acts.every(isConfigured);
+const hasSinActs   = () => S.areas.some(a => a.activa && a.actividades.length === 0);
+const el = (tag, cls='') => { const e=document.createElement(tag||'div'); if(cls) e.className=cls; return e; };
+
+// ═══════════════════════════════════════════
+//  ACCIONES
+// ═══════════════════════════════════════════
+function abrirArea(idx) {
+  S.areas[idx].activa = true;
+  S.areas[idx].actividades = [];
+  S.selectedIdx = idx;
+  S.isCreating  = true;
+  S.editSnapshot = null;
+  S.expanded    = {};
+  S.view        = 'panel';
+  S.modal       = null;
+  render();
+}
+
+function editArea(idx) {
+  S.selectedIdx  = idx;
+  S.isCreating   = false;
+  S.editSnapshot = JSON.parse(JSON.stringify(S.areas[idx].actividades));
+  S.expanded     = {};
+  S.view         = 'panel';
+  render();
+}
+
+function cancelCreate() {
+  S.areas[S.selectedIdx].activa      = false;
+  S.areas[S.selectedIdx].actividades = [];
+  S.view='list'; S.selectedIdx=null; S.isCreating=false; S.expanded={}; render();
+}
+
+function cancelEdit() {
+  if (S.editSnapshot !== null)
+    S.areas[S.selectedIdx].actividades = S.editSnapshot;
+  S.view='list'; S.selectedIdx=null; S.isCreating=false; S.editSnapshot=null; S.expanded={}; render();
+}
+
+function confirmPanel() {
+  S.view='list'; S.selectedIdx=null; S.isCreating=false; S.editSnapshot=null; S.expanded={}; render();
+}
+
+function removeActivity(areaIdx, actIdx) {
+  S.areas[areaIdx].actividades.splice(actIdx,1);
+  delete S.expanded[`${areaIdx}-${actIdx}`];
+  render();
+}
+
+function toggleExpand(key) { S.expanded[key]=!S.expanded[key]; render(); }
+
+function selectRadio(areaIdx, actIdx, op, key) {
+  S.areas[areaIdx].actividades[actIdx].selectedOptions = [op];
+  S.expanded[key] = false;
+  render();
+}
+
+function toggleCheck(areaIdx, actIdx, op) {
+  const act = S.areas[areaIdx].actividades[actIdx];
+  const cur = act.selectedOptions||[];
+  act.selectedOptions = cur.includes(op) ? cur.filter(o=>o!==op) : [...cur,op];
+  render();
+}
+
+// Textarea: actualizar estado sin re-render para no perder el foco
+function onTextInput(areaIdx, actIdx, val) {
+  S.areas[areaIdx].actividades[actIdx].selectedOptions = val ? [val] : [];
+  // Actualizar botón confirm
+  const btn = document.getElementById('btn-confirm');
+  if (btn) {
+    const ok = allDone(S.areas[areaIdx].actividades);
+    btn.className = 'btn-confirm ' + (ok ? 'on' : 'off');
+    btn.onclick   = ok ? confirmPanel : null;
+  }
+  // Actualizar borde de la tarjeta con data-act-key
+  const card = document.querySelector(`[data-act-key="${areaIdx}-${actIdx}"]`);
+  if (card) {
+    const actOk = (S.areas[areaIdx].actividades[actIdx].selectedOptions||[]).length > 0;
+    card.className = 'act-card' + (actOk ? '' : ' pending');
+  }
+}
+
+function confirmarActividades(disp) {
+  const area = S.areas[S.selectedIdx];
+  const seleccionadas = disp.filter(c => S.actsChecked[c.nombre]);
+  seleccionadas.forEach(c => {
+    area.actividades.push({ nombre:c.nombre, tipo:c.tipo, opciones:[...c.opciones], nota:c.nota, selectedOptions:[] });
+  });
+  if (seleccionadas.length > 0) {
+    const lastKey = `${S.selectedIdx}-${area.actividades.length-1}`;
+    S.expanded = { [lastKey]: true };
+  }
+  S.actsChecked = {};
+  S.modal = null;
+  render();
+}
+
+function showAlert(title, msg) {
+  S.alertData={title,msg}; S.modal='alert'; renderModal();
+}
+
+// ═══════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.appendChild(buildStepBar());
+  app.appendChild(buildBanner());
+  app.appendChild(S.view==='list' ? buildViewA() : buildViewB());
+  renderModal();
+}
+
+function buildStepBar() {
+  const steps=[{n:1,l:'General'},{n:2,l:'Prendas'},{n:3,l:'Áreas'},{n:4,l:'Secuencia'},{n:5,l:'Resumen'}];
+  const bar=el('div','stepbar');
+  steps.forEach((s,i)=>{
+    const d=el('div','stp'+(s.n===3?' active':s.n<3?' done':''));
+    const dot=el('div','stp-dot'); dot.textContent=s.n<3?'✓':s.n;
+    d.appendChild(dot);
+    const span=el('span'); span.textContent=s.l; d.appendChild(span);
+    bar.appendChild(d);
+    if(i<steps.length-1){const l=el('div','stp-line');bar.appendChild(l);}
+  });
+  return bar;
+}
+
+function buildBanner() {
+  const b=el('div','info-banner');
+  b.innerHTML=svg.info()+'<span>Activa las áreas que participarán en la producción. Puedes agregar actividades específicas a cada área activa.</span>';
+  return b;
+}
+
+// ── VISTA A ──────────────────────────────────
+function buildViewA() {
+  const wrap=el('div');
+  const inactive=S.areas.filter(a=>!a.activa);
+  const active=S.areas.filter(a=>a.activa);
+
+  if (inactive.length>0) {
+    const btn=el('button','btn-add-area');
+    btn.innerHTML=svg.plus()+' Agregar área de producción '+svg.chevRight();
+    btn.onclick=()=>{ S.modal='picker'; renderModal(); };
+    wrap.appendChild(btn);
+  }
+
+  if (active.length===0) {
+    const es=el('div','empty-state');
+    es.innerHTML=`<div class="empty-icon">🏭</div><div class="empty-title">Aún no hay áreas seleccionadas</div><div class="empty-sub">Toca <strong>"Agregar área de producción"</strong> para seleccionar las áreas que participarán en esta orden</div>`;
+    wrap.appendChild(es);
+  } else {
+    active.forEach(area=>{
+      const idx=S.areas.indexOf(area);
+      const card=el('div','area-card');
+      card.style.borderLeftColor=area.color;
+      const row=el('div','area-card-row');
+      const dot=el('div','area-dot-sm'); dot.style.background=area.color;
+      const name=el('div','area-name'); name.textContent=area.nombre;
+      const actions=el('div','area-actions');
+
+      const btnEdit=el('button','btn-edit-area');
+      btnEdit.style.cssText=`background:${area.color}18;color:${area.color};`;
+      btnEdit.innerHTML=(area.actividades.length>0?'Ver y editar':'Configurar')+svg.chevRight(13);
+      btnEdit.onclick=()=>editArea(idx);
+
+      const btnQ=el('button','btn-quitar-area');
+      btnQ.textContent='Quitar';
+      btnQ.onclick=()=>{ S.areas[idx].activa=false; S.areas[idx].actividades=[]; render(); };
+
+      actions.appendChild(btnEdit); actions.appendChild(btnQ);
+      row.appendChild(dot); row.appendChild(name); row.appendChild(actions);
+      card.appendChild(row);
+      wrap.appendChild(card);
+    });
+  }
+
+  // Nav
+  const nav=el('div','form-nav');
+  const prev=el('button','btn-prev');
+  prev.innerHTML=svg.chevLeft()+' Anterior';
+  prev.onclick=()=>showAlert('Navegación','En la demo, este botón regresa al paso de Prendas.');
+
+  const navR=el('div','nav-right');
+  const btnNext=el('button','btn-next');
+  btnNext.innerHTML='Siguiente '+svg.chevRight();
+  btnNext.onclick=()=>{
+    if(hasSinActs()){
+      showAlert('Áreas incompletas','Cada área agregada debe tener al menos una actividad antes de continuar.');
+      return;
+    }
+    showAlert('¡Listo!','En la app real avanzaría al paso de Secuencia de producción.');
+  };
+  navR.appendChild(btnNext);
+
+  if(hasSinActs()){
+    const warn=el('div','nav-warn');
+    warn.innerHTML=svg.warn()+'&nbsp;Hay áreas sin actividades';
+    navR.appendChild(warn);
+  }
+  nav.appendChild(prev); nav.appendChild(navR);
+  wrap.appendChild(nav);
+  return wrap;
+}
+
+// ── VISTA B ──────────────────────────────────
+function buildViewB() {
+  const area=S.areas[S.selectedIdx];
+  const wrap=el('div');
+
+  // Header
+  const hdr=el('div','panel-header');
+  hdr.style.borderBottomColor=area.color;
+  if (!S.isCreating) {
+    const bv=el('button','btn-volver');
+    bv.innerHTML=svg.chevLeft()+' Volver';
+    bv.onclick=cancelEdit;
+    hdr.appendChild(bv);
+  }
+  const tw=el('div','panel-title-wrap');
+  const dot=el('div'); dot.style.cssText=`width:10px;height:10px;border-radius:50%;background:${area.color};flex-shrink:0;`;
+  const nameEl=el('span','panel-area-label'); nameEl.textContent=area.nombre;
+  tw.appendChild(dot); tw.appendChild(nameEl);
+  hdr.appendChild(tw);
+  if(!S.isCreating) hdr.appendChild(el('div','panel-spacer'));
+  wrap.appendChild(hdr);
+
+  // Hint
+  const hint=el('p','panel-hint');
+  hint.textContent='Agrega y completa las actividades de esta área. Cada actividad debe quedar configurada antes de continuar.';
+  wrap.appendChild(hint);
+
+  // Actividades vacías
+  if(area.actividades.length===0){
+    const ea=el('div','empty-state'); ea.style.marginBottom='12px';
+    ea.innerHTML=`<div class="empty-icon">📋</div><div class="empty-title">No hay actividades todavía</div><div class="empty-sub">Toca <strong>"Agregar actividad a esta área"</strong> para añadir la primera</div>`;
+    wrap.appendChild(ea);
+  } else {
+    area.actividades.forEach((act,li)=>{
+      const key=`${S.selectedIdx}-${li}`;
+      const isOpen=!!S.expanded[key];
+      const opts=act.selectedOptions||[];
+      const ok=isConfigured(act);
+
+      const card=el('div','act-card'+(ok?'':' pending'));
+      card.setAttribute('data-act-key',`${S.selectedIdx}-${li}`);
+
+      // Cabecera acordeón
+      const hdrBtn=el('button','act-card-header');
+      hdrBtn.onclick=()=>toggleExpand(key);
+      const col=el('div','act-title-col');
+      const actName=el('div','act-name'); actName.textContent=act.nombre;
+      col.appendChild(actName);
+
+      if(!isOpen){
+        if(ok){
+          if(act.tipo==='texto'){
+            const s=el('div','act-summary-ok'); s.style.fontStyle='italic'; s.textContent=opts[0]; col.appendChild(s);
+          } else {
+            const s=el('div','act-summary-ok'); s.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;';
+            opts.forEach(op=>{ const sp=el('span'); sp.style.cssText=`display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;font-size:10px;font-weight:700;background:${area.color}18;color:${area.color};`; sp.textContent=op; s.appendChild(sp); });
+            col.appendChild(s);
+          }
+        } else {
+          const s=el('div','act-summary-pending'); s.textContent='⚠ Toca aquí para completar esta actividad'; col.appendChild(s);
+        }
+      }
+      const chevEl=el('div'); chevEl.innerHTML=svg.chevDown(isOpen?'open':'');
+      hdrBtn.appendChild(col); hdrBtn.appendChild(chevEl);
+      card.appendChild(hdrBtn);
+
+      // Body expandido
+      if(isOpen){
+        const body=el('div','act-body');
+        const topRow=el('div','act-body-top');
+        const instP=el('p','act-inst');
+        instP.textContent=act.tipo==='radio'
+          ?'👆 Toca una de las siguientes opciones para seleccionarla:'
+          :act.tipo==='checkbox'
+          ?'👆 Puedes seleccionar una o varias opciones:'
+          :'✏️ Escribe la información requerida en el campo de texto:';
+        const btnQ=el('button','btn-quitar-act');
+        btnQ.textContent='Quitar';
+        btnQ.onclick=()=>removeActivity(S.selectedIdx,li);
+        topRow.appendChild(instP); topRow.appendChild(btnQ);
+        body.appendChild(topRow);
+
+        if(act.tipo==='texto'){
+          const ta=document.createElement('textarea');
+          ta.className='act-textarea'; ta.placeholder='Escribe aquí…'; ta.value=opts[0]||'';
+          ta.oninput=e=>onTextInput(S.selectedIdx,li,e.target.value);
+          body.appendChild(ta);
+        } else {
+          const tg=el('div','tag-group');
+          act.opciones.forEach(op=>{
+            const isSel=opts.includes(op); const multi=act.tipo==='checkbox';
+            const t=el('div','tag-opt'+(isSel?(multi?' check-sel':' radio-sel'):''));
+            t.textContent=op;
+            t.onclick=()=>{ if(multi) toggleCheck(S.selectedIdx,li,op); else selectRadio(S.selectedIdx,li,op,key); };
+            tg.appendChild(t);
+          });
+          body.appendChild(tg);
+        }
+
+        if(act.nota){
+          const nota=el('div','act-note');
+          nota.innerHTML=svg.info()+`<span>${act.nota}</span>`;
+          body.appendChild(nota);
+        }
+        card.appendChild(body);
+      }
+      wrap.appendChild(card);
+    });
+  }
+
+  // Btn agregar actividad
+  const btnAA=el('button','btn-add-act');
+  btnAA.innerHTML=svg.plus(18)+' Agregar actividad a esta área';
+  btnAA.onclick=()=>{ S.modal='acts'; renderModal(); };
+  wrap.appendChild(btnAA);
+
+  // Footer
+  const footer=el('div','panel-footer');
+  const btnCan=el('button','btn-cancel');
+  btnCan.textContent='Cancelar';
+  btnCan.onclick=()=>S.isCreating?cancelCreate():cancelEdit();
+
+  const ok=allDone(area.actividades);
+  const btnConf=el('button','btn-confirm '+(ok?'on':'off'));
+  btnConf.id='btn-confirm';
+  btnConf.innerHTML=`<span>${S.isCreating?'Agregar área':'Guardar'}</span>`+svg.chevRight();
+  if(ok) btnConf.onclick=confirmPanel;
+
+  footer.appendChild(btnCan); footer.appendChild(btnConf);
+  wrap.appendChild(footer);
+  return wrap;
+}
+
+// ═══════════════════════════════════════════
+//  MODALES
+// ═══════════════════════════════════════════
+function renderModal() {
+  const layer=document.getElementById('modal-layer');
+  layer.innerHTML='';
+  if(!S.modal){ layer.className=''; return; }
+  layer.className='active';
+
+  const bg=el('div','overlay-bg');
+  layer.appendChild(bg);
+
+  // ── PICKER: sheet con botones directos ──
+  if(S.modal==='picker'){
+    bg.onclick=()=>{ S.modal=null; renderModal(); };
+    const sheet=el('div','sheet');
+    sheet.innerHTML='<div class="sheet-handle"></div><div class="sheet-title">Selecciona un área para agregar:</div>';
+
+    const inactive=S.areas.filter(a=>!a.activa);
+    if(inactive.length===0){
+      sheet.innerHTML+='<div class="sheet-empty">Todas las áreas ya están agregadas.</div>';
+    } else {
+      inactive.forEach(area=>{
+        const idx=S.areas.indexOf(area);
+        const item=el('button','sheet-item');
+        const dot=el('div','sheet-area-dot'); dot.style.background=area.color;
+        const name=el('span','sheet-area-name'); name.textContent=area.nombre;
+        item.appendChild(dot); item.appendChild(name);
+        item.innerHTML+=svg.chevRight();
+        item.onclick=()=>abrirArea(idx);
+        sheet.appendChild(item);
+      });
+    }
+    layer.appendChild(sheet);
+  }
+
+  // ── ALERTA ──
+  else if(S.modal==='alert'){
+    bg.onclick=()=>{ S.modal=null; S.alertData=null; renderModal(); };
+    const box=el('div','alert-box');
+    box.innerHTML=`<div class="alert-icon-wrap">⚠️</div><div class="alert-title">${S.alertData.title}</div><div class="alert-msg">${S.alertData.msg}</div><button class="alert-btn">Entendido</button>`;
+    box.querySelector('.alert-btn').onclick=()=>{ S.modal=null; S.alertData=null; renderModal(); };
+    layer.appendChild(box);
+  }
+
+  // ── AGREGAR ACTIVIDAD (checkboxes, selección múltiple) ──
+  else if(S.modal==='acts'){
+    bg.onclick=()=>{ S.modal=null; S.actsChecked={}; renderModal(); };
+    const area=S.areas[S.selectedIdx];
+    const cat=CATALOGO.find(c=>c.nombre===area.nombre);
+    const ya=area.actividades.map(a=>a.nombre);
+    const disp=cat?cat.cats.filter(c=>!ya.includes(c.nombre)):[];
+
+    const box=el('div','acts-box');
+    const title=el('div','acts-box-title'); title.textContent='Agregar actividad'; box.appendChild(title);
+
+    if(disp.length===0){
+      const emp=el('p'); emp.style.cssText='font-size:13px;color:#9ca3af;text-align:center;margin-bottom:14px;';
+      emp.textContent='Ya agregaste todas las actividades disponibles para esta área.';
+      box.appendChild(emp);
+      const close=el('button','acts-close'); close.textContent='Cerrar';
+      close.onclick=()=>{ S.modal=null; S.actsChecked={}; renderModal(); };
+      box.appendChild(close);
+    } else {
+      const list=el('div','acts-list');
+      disp.forEach(c=>{
+        const checked=!!S.actsChecked[c.nombre];
+        const item=el('div','acts-item'+(checked?' checked':''));
+
+        const chk=el('div','acts-checkbox'+(checked?' on':''));
+        chk.innerHTML=checked?`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`:'';
+
+        const name=el('span','acts-item-name'); name.textContent=c.nombre;
+        const badge=el('span','badge '+(c.tipo==='radio'?'badge-r':c.tipo==='checkbox'?'badge-c':'badge-t'));
+        badge.textContent=c.tipo==='radio'?'única':c.tipo==='checkbox'?'múltiple':'texto';
+
+        item.appendChild(chk); item.appendChild(name); item.appendChild(badge);
+        item.onclick=()=>{ S.actsChecked[c.nombre]=!S.actsChecked[c.nombre]; renderModal(); };
+        list.appendChild(item);
+      });
+      box.appendChild(list);
+
+      const cnt=Object.values(S.actsChecked).filter(Boolean).length;
+      const footer=el('div','acts-footer');
+
+      const btnOk=document.createElement('button');
+      btnOk.className='btn-acts-confirm';
+      btnOk.textContent=cnt>0?`Agregar ${cnt} actividad${cnt>1?'es':''}`:' Selecciona al menos una actividad';
+      btnOk.disabled=cnt===0;
+      btnOk.onclick=()=>confirmarActividades(disp);
+      footer.appendChild(btnOk);
+
+      const close=el('button','acts-close'); close.textContent='Cancelar';
+      close.onclick=()=>{ S.modal=null; S.actsChecked={}; renderModal(); };
+      footer.appendChild(close);
+      box.appendChild(footer);
+    }
+    layer.appendChild(box);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
