@@ -90,7 +90,7 @@ function SidebarShell({
       {/* 💻 Sidebar Principal (Comportamiento Fixed en móvil, Sticky en Desktop) */}
       <aside 
         className={`
-          w-64 bg-sidebar border-r border-sidebar-border h-screen flex flex-col flex-shrink-0
+          w-64 bg-sidebar border-r border-sidebar-border h-dvh flex flex-col flex-shrink-0
           fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out
           md:sticky md:top-0 md:translate-x-0
           ${isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}
@@ -99,7 +99,7 @@ function SidebarShell({
         <div className="p-6 border-b border-sidebar-border relative">
           <h1 className="text-sidebar-foreground font-bold text-lg pr-6">{title}</h1>
           <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
-          
+        
           {/* Botón de cerrar (solo en móvil) */}
           <button
             onClick={closeSidebar}

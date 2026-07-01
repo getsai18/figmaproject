@@ -4,7 +4,7 @@ import { ReactComponent as Pants } from '../../assets/icons/pants'
 import { ReactComponent as Cap } from '../../assets/icons/cap'
 import { useForm } from 'react-hook-form'
 import { getDoc, setDoc } from '../../app/storage'
-import { setPrendasCache } from '../../data/catalogos'
+import { setPrendasCache, defaultPrendas as initialPrendas, ICONO_EMOJI, TALLAS_DEFAULT } from '../../data/catalogos'
 
 const ICONOS = [
   { id: 'superiores', emoji: <Shirt />, label: 'Prenda superior', desc: 'Playeras, polos, chamarras...' },
@@ -24,25 +24,7 @@ const iconoEmoji = {
 
 const iconoBg = { superiores: 'bg-gray-100', inferiores: 'bg-gray-100', accesorios: 'bg-gray-100', otros: 'bg-gray-50' }
 
-const ICONO_EMOJI = { superiores: '👕', inferiores: '🩳', accesorios: '🎒', otros: '📦' }
 const EMOJI_TO_ICONO = Object.fromEntries(Object.entries(ICONO_EMOJI).map(([k, v]) => [v, k]))
-const TALLAS_DEFAULT = { superiores: ['XS','S','M','L','XL','XXL'], inferiores: ['XS','S','M','L','XL'], accesorios: ['Única'], otros: ['Única'] }
-
-const initialPrendas = [
-  { id: 1, nombre: 'U. Completo', icono: 'superiores' },
-  { id: 2, nombre: 'Polo', icono: 'superiores' },
-  { id: 3, nombre: 'Playera', icono: 'superiores' },
-  { id: 4, nombre: 'Chamarra', icono: 'superiores' },
-  { id: 5, nombre: 'Pants', icono: 'inferiores' },
-  { id: 6, nombre: 'Capri', icono: 'inferiores' },
-  { id: 7, nombre: 'Short', icono: 'inferiores' },
-  { id: 8, nombre: 'Bermuda', icono: 'inferiores' },
-  { id: 9, nombre: 'Casacas', icono: 'superiores' },
-  { id: 10, nombre: 'Sudadera', icono: 'superiores' },
-  { id: 11, nombre: 'Gorra', icono: 'accesorios' },
-  { id: 12, nombre: 'Maleta', icono: 'accesorios' },
-  { id: 13, nombre: 'Otro', icono: 'otros' },
-]
 
 export function TiposPrendas() {
   const [prendas, setPrendas] = useState(initialPrendas)

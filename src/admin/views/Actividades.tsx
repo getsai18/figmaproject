@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Plus, Pencil, Trash2, Search, X, Circle, Square, AlignLeft, Tag, ChevronDown, Eye } from 'lucide-react'
 import { Pagination } from './Pagination'
 import { getDoc, setDoc } from '../../app/storage'
+import { defaultActividades as initialActividades } from '../../data/catalogos'
 
 const tipoConfig = {
   radio: { label: 'Una opción', color: 'bg-blue-100 text-blue-700' },
@@ -14,45 +15,6 @@ const tipoItems = [
   { value: 'checkbox', label: 'Opción multiple' },
   { value: 'texto', label: 'Respuesta corta' },
 ]
-
-const initialActividades = [
-  { id: 1, nombre: 'Mangas', tipo: 'checkbox', opciones: ['Tirantes', 'Corta', '3/4', 'Larga', 'Sublimado'], etiquetas: ['Mangas', 'Costura'], nota: '' },
-  { id: 3, nombre: 'Medidas de apliques (Mangas)', tipo: 'radio', opciones: ['4.5cm', '5cm', '6cm'], etiquetas: ['Mangas', 'Medidas'], nota: '' },
-  { id: 5, nombre: 'Disciplina', tipo: 'texto', opciones: [], etiquetas: ['General', 'Encabezado'], nota: 'Ejemplo: FUTBOL' },
-  { id: 7, nombre: 'Nivel', tipo: 'radio', opciones: ['Amateur', 'Semi', 'Profesional', 'Proelite'], etiquetas: ['General', 'Categoría'], nota: '' },
-  { id: 8, nombre: 'Prenda Principal', tipo: 'radio', opciones: ['U. Completo', 'Polo', 'Playera', 'Chamarra', 'Pants', 'Capri', 'Short', 'Bermuda', 'Casacas', 'Sudadera', 'Gorra', 'Maleta', '__otro__'], etiquetas: ['General', 'Prenda'], nota: '' },
-  { id: 9, nombre: 'Diseño', tipo: 'radio', opciones: ['Nuevo', 'Pasado', 'Ambos'], etiquetas: ['General', 'Diseño'], nota: '' },
-  { id: 10, nombre: 'Playera Confección', tipo: 'radio', opciones: ['Completa', 'Por partes'], etiquetas: ['Costura', 'Playera'], nota: '' },
-  { id: 11, nombre: 'Texto Frente Playera', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Playera'], nota: 'Ejemplo: ANTOLI' },
-  { id: 12, nombre: 'Texto Espalda Playera', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Playera'], nota: '' },
-  { id: 13, nombre: 'Texto Aplique Playera', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Playera'], nota: '' },
-  { id: 14, nombre: 'Texto Cuello Playera', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Playera'], nota: '' },
-  { id: 15, nombre: 'Cuellos Estilo', tipo: 'radio', opciones: ['V Sport', 'Redondo', 'Polo', 'Mao', 'Basketball', 'Otros'], etiquetas: ['Costura', 'Cuello'], nota: '' },
-  { id: 16, nombre: 'Cuellos Acabado', tipo: 'radio', opciones: ['Sublimado', 'Tela Color'], etiquetas: ['Costura', 'Cuello'], nota: '' },
-  { id: 17, nombre: 'Color / Botones Cuello', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Cuello'], nota: '' },
-  { id: 18, nombre: 'Short Confección', tipo: 'radio', opciones: ['Completa', 'Por partes'], etiquetas: ['Costura', 'Short'], nota: '' },
-  { id: 19, nombre: 'Short Texto/Modelo', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Short'], nota: 'Ejemplo: C. RICA' },
-  { id: 20, nombre: 'Short Aplique Texto', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Short'], nota: '' },
-  { id: 21, nombre: 'Short Tipo Aplique', tipo: 'radio', opciones: ['Sublimado', 'Tela color'], etiquetas: ['Costura', 'Short'], nota: '' },
-  { id: 22, nombre: 'Aplique Short Estilo', tipo: 'radio', opciones: ['Integrado', 'Por partes', 'Sublimado', 'Tela color'], etiquetas: ['Costura', 'Short'], nota: '' },
-  { id: 23, nombre: 'Pants / Capri Tela', tipo: 'radio', opciones: ['Sublimado', 'Tela Color', 'Aplique', 'Bies'], etiquetas: ['Costura', 'Pants'], nota: '' },
-  { id: 24, nombre: 'Pants / Capri Notas Tela', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Pants'], nota: '' },
-  { id: 25, nombre: 'Bermuda Tela', tipo: 'radio', opciones: ['Sublimado', 'Tela Color', 'Aplique'], etiquetas: ['Costura', 'Bermuda'], nota: '' },
-  { id: 26, nombre: 'Bermuda Notas Tela', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Bermuda'], nota: '' },
-  { id: 28, nombre: 'Escudos Short', tipo: 'radio', opciones: ['3D', 'TPU', 'A.F', 'DTF', 'Sublimado'], etiquetas: ['Sublimación', 'Escudos'], nota: '' },
-  { id: 29, nombre: 'Iconos Playera', tipo: 'radio', opciones: ['DTF', 'Reflectivo', 'Sublimado'], etiquetas: ['Sublimación', 'Iconos'], nota: '' },
-  { id: 30, nombre: 'Iconos Short', tipo: 'radio', opciones: ['DTF', 'Reflectivo', 'Sublimado'], etiquetas: ['Sublimación', 'Iconos'], nota: '' },
-  { id: 31, nombre: 'Números Tipo', tipo: 'radio', opciones: ['DTF'], etiquetas: ['Sublimación', 'Números'], nota: '' },
-  { id: 33, nombre: 'Color de Calcetas 1', tipo: 'texto', opciones: [], etiquetas: ['Sublimación', 'Calcetas'], nota: '' },
-  { id: 34, nombre: 'Color de Calcetas 2', tipo: 'texto', opciones: [], etiquetas: ['Sublimación', 'Calcetas'], nota: '' },
-  { id: 35, nombre: 'Observaciones', tipo: 'texto', opciones: [], etiquetas: ['General', 'Notas'], nota: '' },
-  { id: 36, nombre: 'Tallas Jersey Personal Hombré', tipo: 'checkbox', opciones: ['ECH', 'CH', 'M', 'G', 'XG', '2XG', '3XG', '4XG'], etiquetas: ['Tallas', 'Jersey Personal'], nota: '' },
-  { id: 37, nombre: 'Tallas Jersey Personal Mujer', tipo: 'checkbox', opciones: ['ECH', 'CH', 'M', 'G', 'XG', '2XG'], etiquetas: ['Tallas', 'Jersey Personal'], nota: '' },
-  { id: 38, nombre: 'Tallas Jersey Personal Niño', tipo: 'checkbox', opciones: ['T2', 'T4', 'T6', 'T8', 'T10', 'T12', 'T14'], etiquetas: ['Tallas', 'Jersey Personal'], nota: '' },
-  { id: 39, nombre: 'Distribución U. Completo', tipo: 'texto', opciones: [], etiquetas: ['Tallas', 'U. Completo'], nota: 'Ingresar cantidad por talla (Hombre/Mujer/Niño)' },
-  { id: 40, nombre: 'Distribución Jersey', tipo: 'texto', opciones: [], etiquetas: ['Tallas', 'Jersey'], nota: 'Ingresar cantidad por talla (Hombre/Mujer/Niño)' },
-  { id: 41, nombre: 'Distribución Jersey M.L.', tipo: 'texto', opciones: [], etiquetas: ['Tallas', 'Jersey M.L.'], nota: 'Ingresar cantidad por talla (Hombre/Mujer/Niño)' }
-];
 
 const PAGE_SIZE = 10
 

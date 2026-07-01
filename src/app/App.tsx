@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import './index.css'
 import RootApp from './RootApp.jsx'
 import { migrateFromLocalStorage } from './storage'
-import { initPrendasCache } from '../data/catalogos.js'
+import { initPrendasCache, seedDefaultCatalogs } from '../data/catalogos.js'
 
 export default function App() {
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
     migrateFromLocalStorage()
+      .then(() => seedDefaultCatalogs())
       .then(() => initPrendasCache())
       .catch(console.warn)
       .then(() => setReady(true))

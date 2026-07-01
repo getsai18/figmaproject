@@ -3,22 +3,90 @@ import { getDoc, setDoc } from '../app/storage';
 export const LS_KEY      = 'cpmanager_clientes';
 export const LS_KEY_OIDS = 'cpmanager_counters';
 
-const _defaultPrendasCatalogo = [
-  { nombre: 'U. Completo', icon: '👕' },
-  { nombre: 'Polo', icon: '👕' },
-  { nombre: 'Playera', icon: '👕' },
-  { nombre: 'Chamarra', icon: '👕' },
-  { nombre: 'Casacas', icon: '👕' },
-  { nombre: 'Sudadera', icon: '👕' },
-  { nombre: 'Pants', icon: '🩳' },
-  { nombre: 'Capri', icon: '🩳' },
-  { nombre: 'Short', icon: '🩳' },
-  { nombre: 'Bermuda', icon: '🩳' },
-  { nombre: 'Gorra', icon: '🎒' },
-  { nombre: 'Maleta', icon: '📦' },
-  { nombre: 'Otro', icon: '📦' },
+// ─── Fuente única de verdad: catálogo base de tipos de prenda ──────────
+// Usado tanto por el admin (TiposPrendas) como para sembrar 'cp_prendas'
+// en el almacenamiento compartido al arrancar la app.
+export const ICONO_EMOJI = { superiores: '👕', inferiores: '🩳', accesorios: '🎒', otros: '📦' };
+export const TALLAS_DEFAULT = { superiores: ['XS','S','M','L','XL','XXL'], inferiores: ['XS','S','M','L','XL'], accesorios: ['Única'], otros: ['Única'] };
+
+export const defaultPrendas = [
+  { id: 1, nombre: 'U. Completo', icono: 'superiores' },
+  { id: 2, nombre: 'Polo', icono: 'superiores' },
+  { id: 3, nombre: 'Playera', icono: 'superiores' },
+  { id: 4, nombre: 'Chamarra', icono: 'superiores' },
+  { id: 5, nombre: 'Pants', icono: 'inferiores' },
+  { id: 6, nombre: 'Capri', icono: 'inferiores' },
+  { id: 7, nombre: 'Short', icono: 'inferiores' },
+  { id: 8, nombre: 'Bermuda', icono: 'inferiores' },
+  { id: 9, nombre: 'Casacas', icono: 'superiores' },
+  { id: 10, nombre: 'Sudadera', icono: 'superiores' },
+  { id: 11, nombre: 'Gorra', icono: 'accesorios' },
+  { id: 12, nombre: 'Maleta', icono: 'accesorios' },
+  { id: 13, nombre: 'Otro', icono: 'otros' },
 ];
 
+function mapPrendasToStorage(prendas) {
+  return prendas.map(p => ({ id: 'pt' + p.id, nombre: p.nombre, icono: ICONO_EMOJI[p.icono], tallas: TALLAS_DEFAULT[p.icono] }));
+}
+
+const _defaultPrendasCatalogo = mapPrendasToStorage(defaultPrendas).map(p => ({ nombre: p.nombre, icon: p.icono }));
+
+// ─── Fuente única de verdad: catálogo base de actividades ──────────────
+// Usado tanto por el admin (Actividades) como para sembrar 'cp_v5_actividades'.
+export const defaultActividades = [
+  { id: 1, nombre: 'Mangas', tipo: 'checkbox', opciones: ['Tirantes', 'Corta', '3/4', 'Larga', 'Sublimado'], etiquetas: ['Mangas', 'Costura'], nota: '' },
+  { id: 3, nombre: 'Medidas de apliques (Mangas)', tipo: 'radio', opciones: ['4.5cm', '5cm', '6cm'], etiquetas: ['Mangas', 'Medidas'], nota: '' },
+  { id: 5, nombre: 'Disciplina', tipo: 'texto', opciones: [], etiquetas: ['General', 'Encabezado'], nota: 'Ejemplo: FUTBOL' },
+  { id: 7, nombre: 'Nivel', tipo: 'radio', opciones: ['Amateur', 'Semi', 'Profesional', 'Proelite'], etiquetas: ['General', 'Categoría'], nota: '' },
+  { id: 8, nombre: 'Prenda Principal', tipo: 'radio', opciones: ['U. Completo', 'Polo', 'Playera', 'Chamarra', 'Pants', 'Capri', 'Short', 'Bermuda', 'Casacas', 'Sudadera', 'Gorra', 'Maleta', '__otro__'], etiquetas: ['General', 'Prenda'], nota: '' },
+  { id: 9, nombre: 'Diseño', tipo: 'radio', opciones: ['Nuevo', 'Pasado', 'Ambos'], etiquetas: ['General', 'Diseño'], nota: '' },
+  { id: 10, nombre: 'Playera Confección', tipo: 'radio', opciones: ['Completa', 'Por partes'], etiquetas: ['Costura', 'Playera'], nota: '' },
+  { id: 11, nombre: 'Texto Frente Playera', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Playera'], nota: 'Ejemplo: ANTOLI' },
+  { id: 12, nombre: 'Texto Espalda Playera', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Playera'], nota: '' },
+  { id: 13, nombre: 'Texto Aplique Playera', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Playera'], nota: '' },
+  { id: 14, nombre: 'Texto Cuello Playera', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Playera'], nota: '' },
+  { id: 15, nombre: 'Cuellos Estilo', tipo: 'radio', opciones: ['V Sport', 'Redondo', 'Polo', 'Mao', 'Basketball', 'Otros'], etiquetas: ['Costura', 'Cuello'], nota: '' },
+  { id: 16, nombre: 'Cuellos Acabado', tipo: 'radio', opciones: ['Sublimado', 'Tela Color'], etiquetas: ['Costura', 'Cuello'], nota: '' },
+  { id: 17, nombre: 'Color / Botones Cuello', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Cuello'], nota: '' },
+  { id: 18, nombre: 'Short Confección', tipo: 'radio', opciones: ['Completa', 'Por partes'], etiquetas: ['Costura', 'Short'], nota: '' },
+  { id: 19, nombre: 'Short Texto/Modelo', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Short'], nota: 'Ejemplo: C. RICA' },
+  { id: 20, nombre: 'Short Aplique Texto', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Short'], nota: '' },
+  { id: 21, nombre: 'Short Tipo Aplique', tipo: 'radio', opciones: ['Sublimado', 'Tela color'], etiquetas: ['Costura', 'Short'], nota: '' },
+  { id: 22, nombre: 'Aplique Short Estilo', tipo: 'radio', opciones: ['Integrado', 'Por partes', 'Sublimado', 'Tela color'], etiquetas: ['Costura', 'Short'], nota: '' },
+  { id: 23, nombre: 'Pants / Capri Tela', tipo: 'radio', opciones: ['Sublimado', 'Tela Color', 'Aplique', 'Bies'], etiquetas: ['Costura', 'Pants'], nota: '' },
+  { id: 24, nombre: 'Pants / Capri Notas Tela', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Pants'], nota: '' },
+  { id: 25, nombre: 'Bermuda Tela', tipo: 'radio', opciones: ['Sublimado', 'Tela Color', 'Aplique'], etiquetas: ['Costura', 'Bermuda'], nota: '' },
+  { id: 26, nombre: 'Bermuda Notas Tela', tipo: 'texto', opciones: [], etiquetas: ['Costura', 'Bermuda'], nota: '' },
+  { id: 28, nombre: 'Escudos Short', tipo: 'radio', opciones: ['3D', 'TPU', 'A.F', 'DTF', 'Sublimado'], etiquetas: ['Sublimación', 'Escudos'], nota: '' },
+  { id: 29, nombre: 'Iconos Playera', tipo: 'radio', opciones: ['DTF', 'Reflectivo', 'Sublimado'], etiquetas: ['Sublimación', 'Iconos'], nota: '' },
+  { id: 30, nombre: 'Iconos Short', tipo: 'radio', opciones: ['DTF', 'Reflectivo', 'Sublimado'], etiquetas: ['Sublimación', 'Iconos'], nota: '' },
+  { id: 31, nombre: 'Números Tipo', tipo: 'radio', opciones: ['DTF'], etiquetas: ['Sublimación', 'Números'], nota: '' },
+  { id: 33, nombre: 'Color de Calcetas 1', tipo: 'texto', opciones: [], etiquetas: ['Sublimación', 'Calcetas'], nota: '' },
+  { id: 34, nombre: 'Color de Calcetas 2', tipo: 'texto', opciones: [], etiquetas: ['Sublimación', 'Calcetas'], nota: '' },
+  { id: 35, nombre: 'Observaciones', tipo: 'texto', opciones: [], etiquetas: ['General', 'Notas'], nota: '' },
+  { id: 36, nombre: 'Tallas Jersey Personal Hombré', tipo: 'checkbox', opciones: ['ECH', 'CH', 'M', 'G', 'XG', '2XG', '3XG', '4XG'], etiquetas: ['Tallas', 'Jersey Personal'], nota: '' },
+  { id: 37, nombre: 'Tallas Jersey Personal Mujer', tipo: 'checkbox', opciones: ['ECH', 'CH', 'M', 'G', 'XG', '2XG'], etiquetas: ['Tallas', 'Jersey Personal'], nota: '' },
+  { id: 38, nombre: 'Tallas Jersey Personal Niño', tipo: 'checkbox', opciones: ['T2', 'T4', 'T6', 'T8', 'T10', 'T12', 'T14'], etiquetas: ['Tallas', 'Jersey Personal'], nota: '' },
+  { id: 39, nombre: 'Distribución U. Completo', tipo: 'texto', opciones: [], etiquetas: ['Tallas', 'U. Completo'], nota: 'Ingresar cantidad por talla (Hombre/Mujer/Niño)' },
+  { id: 40, nombre: 'Distribución Jersey', tipo: 'texto', opciones: [], etiquetas: ['Tallas', 'Jersey'], nota: 'Ingresar cantidad por talla (Hombre/Mujer/Niño)' },
+  { id: 41, nombre: 'Distribución Jersey M.L.', tipo: 'texto', opciones: [], etiquetas: ['Tallas', 'Jersey M.L.'], nota: 'Ingresar cantidad por talla (Hombre/Mujer/Niño)' }
+];
+
+// ─── Siembra inicial compartida ─────────────────────────────────────────
+// Escribe los catálogos base en el almacenamiento compartido (PouchDB) si
+// aún no existen, para que admin y gestor de órdenes partan de los mismos
+// datos desde el primer arranque de la app (sin depender de que el admin
+// haya iniciado sesión primero).
+export async function seedDefaultCatalogs() {
+  try {
+    const actividades = await getDoc('cp_v5_actividades', null);
+    if (!actividades) await setDoc('cp_v5_actividades', defaultActividades);
+  } catch (e) { console.warn('seedDefaultCatalogs actividades', e); }
+  try {
+    const prendas = await getDoc('cp_prendas', null);
+    if (!prendas) await setDoc('cp_prendas', mapPrendasToStorage(defaultPrendas));
+  } catch (e) { console.warn('seedDefaultCatalogs prendas', e); }
+}
 
 let _prendasCache = null;
 
